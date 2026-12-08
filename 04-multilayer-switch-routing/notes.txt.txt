@@ -1,0 +1,17 @@
+CISCO PACKET TRACER - MULTILAYER SWITCH ROUTING & ROUTER CONNECTION LAB
+
+1. IP ADDRESSING & INTERFACE PLAN
+- Multilayer Switch6 (GigabitEthernet 0/1): 192.168.10.1/24 (Mask: 255.255.255.0) - LAN 1 Gateway (PC11)
+- Multilayer Switch6 (GigabitEthernet 0/2): 192.168.20.1/24 (Mask: 255.255.255.0) - LAN 2 Gateway (Laptop6)
+- Multilayer Switch6 (FastEthernet 0/24): 192.168.1.1/30 (Mask: 255.255.255.252) - Uplink to Router5
+- Router5 (GigabitEthernet 0/0): 192.168.1.2/30 (Mask: 255.255.255.252) - Link to Multilayer Switch6
+
+2. DEVICE ROLES & CONFIGURATIONS
+- Multilayer Switch6 (3560-24PS): Layer 3 routing enabled via "ip routing". Access switch links (G0/1, G0/2) and router uplink (Fa0/24) converted to routed ports using "no switchport".
+- Switch5 & Switch6 (2960-24TT): Layer 2 access switches connecting end devices (PC11 and Laptop6) to the multilayer switch.
+- Router5: Connected via a /30 point-to-point subnet (192.168.1.0/30) to test Layer 3 connectivity with the multilayer switch.
+
+3. SUMMARY & VERIFICATION
+- Inter-VLAN/inter-subnet routing configured directly on Multilayer Switch6 using routed ports (no switchport).
+- Point-to-point /30 subnetting applied between Multilayer Switch6 and Router5 to conserve IP address space.
+- End-to-end ping tests verified between end hosts (PC11 - Laptop6) and from Multilayer Switch6 to Router5.
