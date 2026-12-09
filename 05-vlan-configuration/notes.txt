@@ -1,0 +1,16 @@
+CISCO PACKET TRACER - VLAN CONFIGURATION LAB
+
+1. VLAN & SUBNET PLAN
+- VLAN 10 (STUDENTS): 192.168.10.0/24 - Ports: Fa0/1 - Fa0/10
+- VLAN 20 (TEACHERS): 192.168.20.0/24 - Ports: Fa0/11 - Fa0/20
+- VLAN 30 (GUESTS):   192.168.30.0/24 - Ports: Fa0/21 - Fa0/24
+
+2. DEVICE ROLES & CONFIGURATIONS
+- Switch0 (Hostname: Kat2_S - 2960-24TT): Configured with VLAN 10, VLAN 20, and VLAN 30. Access ports assigned using "interface range" and "switchport mode access".
+- Switch1 (2960-24TT): Secondary floor switch connected to Switch0 via GigabitEthernet 0/1 to extend the same VLAN segments across departments.
+- End Devices: Hosts grouped into STUDENTS (PC4-PC7), TEACHERS (Server0, PC2, PC3, Laptop2), and GUESTS (PC0, PC1, Laptop0, Laptop1) subnets.
+
+3. SUMMARY & VERIFICATION
+- Logical network segmentation implemented on Layer 2 switches to isolate broadcast domains by user role.
+- VLAN assignments verified on Switch0 via the "show vlan brief" command.
+- Intra-VLAN connectivity confirmed between devices within the same VLAN segment.
