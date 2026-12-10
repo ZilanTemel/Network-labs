@@ -1,0 +1,18 @@
+CISCO PACKET TRACER - VLAN, TRUNKING & VOICE VLAN LAB
+
+1. VLAN & SUBNET PLAN
+- VLAN 10 (Data):  172.17.10.0/24 - Hosts: PC0 (172.17.10.21), PC3 (172.17.10.24)
+- VLAN 20 (Data):  172.17.20.0/24 - Hosts: PC1 (172.17.20.22), PC4 (172.17.20.25)
+- VLAN 30 (Data):  172.17.30.0/24 - Hosts: PC2 (172.17.30.23), PC5 (172.17.30.26)
+- Voice VLAN:      Configured on Switch1 Fa0/1 to carry IP Phone0 voice traffic alongside PC3 data traffic (VLAN 10).
+
+2. DEVICE ROLES & CONFIGURATIONS
+- Switch2 (Core/Distribution - 2960-24TT): Central Layer 2 switch connecting Switch0 (Gig0/1) and Switch1 (Gig0/2) over 802.1Q trunk links.
+- Switch0 (Access - 2960-24TT): Access switch assigning PC0 (Fa0/1) to VLAN 10, PC1 (Fa0/11) to VLAN 20, and PC2 (Fa0/21) to VLAN 30, with Gig0/1 configured as a trunk uplink to Switch2.
+- Switch1 (Access - 2960-24TT): Access switch assigning PC3 via IP Phone0 (Fa0/1) to VLAN 10 + Voice VLAN, PC4 (Fa0/12) to VLAN 20, and PC5 (Fa0/22) to VLAN 30, with Gig0/2 configured as a trunk uplink to Switch2.
+- IP Phone0 (7960): Connected between Switch1 (Fa0/1) and PC3, separating voice and PC data frames using 802.1Q tagging.
+
+3. SUMMARY & VERIFICATION
+- Multi-switch VLAN segmentation and 802.1Q trunking configured across Switch0, Switch1, and Switch2.
+- Trunk port mismatch resolved by matching trunk modes on inter-switch links (Gig0/1 and Gig0/2), eliminating STP PVID blocking.
+- Voice VLAN integration verified on Switch1 Fa0/1 with IP Phone0 and PC3, and intra-VLAN ping connectivity confirmed across all three subnets.
