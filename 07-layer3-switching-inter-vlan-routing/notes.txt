@@ -1,0 +1,19 @@
+CISCO PACKET TRACER - LAYER 3 SWITCHING & INTER-VLAN ROUTING LAB
+
+1. VLAN & IP ADDRESSING PLAN (IPv4 & IPv6)
+- VLAN 10 (Staff):      192.168.10.0/24  | 2001:db8:acad:10::/64  - SVI: 192.168.10.254 / 2001:db8:acad:10::1
+- VLAN 20 (Student):    192.168.20.0/24  | 2001:db8:acad:20::/64  - SVI: 192.168.20.254 / 2001:db8:acad:20::1
+- VLAN 30 (Faculty):    192.168.30.0/24  | 2001:db8:acad:30::/64  - SVI: 192.168.30.254 / 2001:db8:acad:30::1
+- VLAN 99 (Management): 192.168.99.0/24  - SVI: 192.168.99.254 (Switches: S1 .1, S2 .2, S3 .3)
+- MLS Uplink (G0/2):    209.165.200.225/30 | 2001:db8:acad:a::1/64 - Routed port to Cloud (209.165.200.226)
+- End Devices:          PC0-PC2 (.1 in respective VLANs), PC3-PC5 (.2 and ::2 in respective VLANs)
+
+2. DEVICE ROLES & CONFIGURATIONS
+- MLS (Multilayer Switch - 3650): Enabled IPv4 ("ip routing") and IPv6 ("ipv6 unicast-routing") routing. Configured G0/2 as a Layer 3 routed port using "no switchport", created Switched Virtual Interfaces (SVIs) for VLANs 10, 20, 30, and 99, and configured G0/1 as an 802.1Q trunk with Native VLAN 99.
+- S1, S2 & S3 (Access Switches): Layer 2 switches managing access ports and management SVIs on VLAN 99. S1 G0/1 configured as a static trunk matching Native VLAN 99 with MLS.
+- Cloud & End Hosts: Cloud connected via G0/2 for external network simulation; PCs assigned to Staff, Student, and Faculty VLANs.
+
+3. SUMMARY & VERIFICATION
+- Dual-stack (IPv4 and IPv6) inter-VLAN routing implemented directly on MLS using SVIs without requiring an external router-on-a-stick.
+- Routing tables verified via "show ip route" and "show ipv6 route", and trunk status confirmed with "show interfaces trunk".
+- End-to-end IPv4 and IPv6 connectivity validated across all VLANs and to the external Cloud interface.
