@@ -1,0 +1,19 @@
+CISCO PACKET TRACER - ROUTER-ON-A-STICK & DHCP RELAY AGENT LAB
+
+1. VLAN & IP ADDRESSING PLAN
+- VLAN 5 (DUNYA):       192.168.5.0/24  - Gateway: 192.168.5.1  (MILKWAY G0/0.5)  - Ports: Fa0/1 - Fa0/5
+- VLAN 15 (JUPITER):    192.168.15.0/24 - Gateway: 192.168.15.1 (MILKWAY G0/0.15) - Ports: Fa0/6 - Fa0/10
+- VLAN 99 (NULL):       Unused ports (Fa0/11 - Fa0/24) isolated and administratively shut down
+- VLAN 199 (MANAGEMENT):192.168.99.0/24 - SVI: EAST_SW (192.168.99.99), WEST_SW (192.168.99.100)
+- Server0 (DHCP Server): 192.168.15.15/24 (Placed in VLAN 15 on WEST_SW)
+
+2. DEVICE ROLES & CONFIGURATIONS
+- MILKWAY (Router - 2911): Configured for Router-on-a-Stick inter-VLAN routing using 802.1Q subinterfaces (G0/0.5 and G0/0.15). Configured "ip helper-address 192.168.15.15" on G0/0.5 to forward DHCP broadcast requests from VLAN 5 to Server0 in VLAN 15.
+- Mother / Switch2 (Distribution Switch - 2960-24TT): Central Layer 2 switch carrying VLAN 5 and VLAN 15 over 802.1Q trunk links between MILKWAY (Fa0/24) and access switches (Gig0/1-2).
+- EAST_SW & WEST_SW (Access Switches - 2960-24TT): Access switches segmenting end devices into VLAN 5 (PC0, PC1, PC4, PC5) and VLAN 15 (PC2, PC3, PC6, Server0), securing unused ports in VLAN 99 (NULL), and configuring Gig0/1 as trunk uplinks.
+- Server0: Centralized DHCP server running two active pools: "vlan5Pool" (192.168.5.5 start IP, GW 192.168.5.1) and "serverPool" (192.168.15.16 start IP, GW 192.168.15.1).
+
+3. SUMMARY & VERIFICATION
+- Inter-VLAN routing implemented via 802.1Q subinterfaces on MILKWAY router.
+- Cross-subnet dynamic IP allocation enabled using DHCP Relay Agent ("ip helper-address") so VLAN 5 hosts receive IPs from Server0 in VLAN 15.
+- Unused access ports hardened by assigning them to VLAN 99 (NULL) and shutting them down, alongside dedicated VLAN 199 management SVIs.
