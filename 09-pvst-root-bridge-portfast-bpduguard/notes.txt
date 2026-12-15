@@ -1,0 +1,18 @@
+CISCO PACKET TRACER - PVST+ ROOT BRIDGE, PORTFAST & BPDU GUARD LAB
+
+1. VLAN & SPANNING TREE (PVST+) ROOT PLAN
+- VLAN 1 (Default): Root Bridge: SW_A (Priority: 4096) | Secondary: SW_C (Priority: 28672)
+- VLAN 4 (Orange):  Root Bridge: SW_B (Priority: 28672) | Secondary: SW_A (Default 32768)
+- VLAN 44 (Green):  Root Bridge: SW_C (Priority: 24576) | Secondary: SW_B (Priority: 28672)
+- Access Ports:     Fa0/1 - Fa0/4 assigned to VLAN 4; Fa0/5 - Fa0/10 assigned to VLAN 44 across all switches.
+
+2. DEVICE ROLES & CONFIGURATIONS
+- SW_A (Switch0 - 2960-24TT | MAC: 0004.9A09.1464): Configured as Primary Root Bridge for VLAN 1 ("spanning-tree vlan 1 priority 4096"). Inter-switch uplinks Fa0/23-24 configured as 802.1Q trunks.
+- SW_B (Switch1 - 2960-24TT | MAC: 00D0.BCC6.D100): Configured as Primary Root Bridge for VLAN 4 and Secondary Root for VLAN 44 ("spanning-tree vlan 4,44 priority 28672"). Uplinks Fa0/21-23 configured as trunks.
+- SW_C (Switch2 - 2960-24TT | MAC: 0001.C702.095E): Configured as Primary Root Bridge for VLAN 44 ("spanning-tree vlan 44 priority 24576") and Secondary Root for VLAN 1 ("spanning-tree vlan 1 priority 28672"). Uplinks Fa0/22-24 configured as trunks.
+- Edge Port Hardening (All Switches): Host-facing ports (Fa0/1-10) configured with "switchport mode access", "switchport nonegotiate" (DTP disabled), "spanning-tree portfast", and "spanning-tree bpduguard enable".
+
+3. SUMMARY & VERIFICATION
+- Per-VLAN Spanning Tree (PVST+) load balancing implemented by distributing Primary and Secondary Root Bridge roles across SW_A, SW_B, and SW_C.
+- Alternate/Blocked links verified per VLAN (SW_A-SW_B link blocked for VLAN 44; SW_A-SW_C link blocked for VLAN 4) using "show spanning-tree".
+- End-host ports secured against rogue switch connections using BPDU Guard and accelerated to forwarding state via PortFast.
