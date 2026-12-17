@@ -1,0 +1,18 @@
+CISCO PACKET TRACER - IPv4 & IPv6 STATIC, DEFAULT & FLOATING ROUTES LAB
+
+1. IP ADDRESSING & SUBNET PLAN (IPv4 & IPv6)
+- LAN 1 (PC-A):     192.168.10.16/28 | 2001:db8:1:10::/64  - GW: 192.168.10.17 / 2001:db8:1:10::1 (Edge_Router G0/0)
+- LAN 2 (PC-B):     192.168.11.32/27 | 2001:db8:1:11::/64  - GW: 192.168.11.33 / 2001:db8:1:11::1 (Edge_Router G0/1)
+- ISP1 Link:        10.10.10.0/30    | 2001:db8:a:1::/64   - Edge_Router S0/0/0 (.2 / ::2) <-> ISP1 S0/0/0 (.1 / ::1)
+- ISP2 Link:        10.10.10.4/30    | 2001:db8:a:2::/64   - Edge_Router S0/0/1 (.6 / ::2) <-> ISP2 S0/0/1 (.5 / ::1)
+- ISP_LAN (Server): 198.0.0.0/24     | 2001:db8:f:f::/64   - ISP1 G0/0 (.1 / ::1), ISP2 G0/0 (.2 / ::2), Customer Server (.10 / ::10)
+
+2. ROUTER ROLES & CONFIGURATIONS
+- Edge_Router: Configured with primary default routes via ISP1 (S0/0/0 for IPv4; 2001:db8:a:1::1 for IPv6) and backup floating static default routes via ISP2 with Administrative Distance (AD) 5 (S0/0/1 for IPv4; 2001:db8:a:2::1 for IPv6). Added primary and floating (AD 5) host routes (/32 and /128) specifically targeting the Customer Server (198.0.0.10 / 2001:db8:f:f::10).
+- ISP1: Configured with primary next-hop static routes to LAN 1 and LAN 2 through Edge_Router (10.10.10.2 / 2001:db8:a:1::2) and backup floating static routes (AD 5) redirecting traffic via ISP2 (G0/0 / 2001:db8:f:f::2).
+- ISP2 & End Hosts: Secondary ISP path providing redundant connectivity to the corporate network and Customer Server (PC-A, PC-B, Customer Server).
+
+3. SUMMARY & VERIFICATION
+- Dual-stack (IPv4 and IPv6) static, default, floating static, and host routing implemented for ISP failover redundancy.
+- Routing tables verified with "show ip route static" and "show ipv6 route", confirming AD 5 backup routes remain hidden until the primary link fails.
+- End-to-end connectivity verified by pinging Customer Server (198.0.0.10 and 2001:db8:f:f::10) from both PC-A and PC-B.
