@@ -1,0 +1,17 @@
+CISCO PACKET TRACER - IMPLEMENT PORT SECURITY LAB
+
+1. TOPOLOGY & MANAGEMENT IP PLAN
+- S1 (VLAN 1 SVI): 10.10.10.2/24 (Mask: 255.255.255.0)
+- Active Ports:    FastEthernet 0/1 (PC1) and FastEthernet 0/2 (PC2)
+- Unused Ports:    FastEthernet 0/3 - 0/24 and GigabitEthernet 0/1 - 0/2 (Administratively shut down)
+- Rogue Device:    Rogue Laptop (MAC: 0002.4A42.C51C) used to test unauthorized access
+
+2. PORT SECURITY & HARDENING CONFIGURATIONS (S1)
+- FastEthernet 0/1: Configured as access port with port security enabled, sticky MAC learning (learned 00E0.B027.2245), and violation mode set to "restrict".
+- FastEthernet 0/2: Configured as access port with port security enabled, sticky MAC learning (learned 0001.647C.697E), and violation mode set to "restrict".
+- Unused Interfaces: All remaining FastEthernet (0/3-0/24) and GigabitEthernet (0/1-0/2) ports disabled using "shutdown" to prevent unauthorized physical connections.
+
+3. SUMMARY & VERIFICATION
+- Port security verified by temporarily disconnecting PC2 and connecting Rogue Laptop to FastEthernet 0/2.
+- Switch generated "%PORT_SECURITY-2-PSECURE_VIOLATION" alerts for unauthorized MAC 0002.4A42.C51C and dropped rogue traffic while keeping the port active ("restrict" mode).
+- Restored PC2 connection on Fa0/2, re-secured Fa0/3 with "shutdown", and saved running configuration to NVRAM ("write memory").
