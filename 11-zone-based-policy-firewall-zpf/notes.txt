@@ -1,0 +1,20 @@
+CISCO PACKET TRACER - ZONE-BASED POLICY FIREWALL (ZPF) LAB
+
+1. TOPOLOGY & SECURITY ZONES PLAN
+- Internal Network (PC-C): 192.168.3.0/24 (PC-C: 192.168.3.3) - Connected via S3 to R3 G0/1
+- External Network (PC-A): 192.168.1.0/24 (PC-A Server: 192.168.1.3) - Connected via S1, R1, and R2
+- IN-ZONE:  Assigned to R3 GigabitEthernet 0/1 (internal LAN interface)
+- OUT-ZONE: Assigned to R3 Serial 0/0/1 (external WAN interface facing R2)
+
+2. FIREWALL POLICY & CONFIGURATIONS (R3 - 1941)
+- Security Zones: Created "IN-ZONE" and "OUT-ZONE" via "zone security".
+- Access Control List: Configured ACL 101 ("permit ip 192.168.3.0 0.0.0.255 any") to match traffic originating from the internal LAN.
+- Class-Map: Defined "IN-NET-CLASS-MAP" (type inspect match-all) matching access-group 101.
+- Policy-Map: Defined "IN-2-OUT-PMAP" (type inspect) applying the "inspect" action to IN-NET-CLASS-MAP so return traffic for internal-initiated sessions is dynamically allowed.
+- Zone-Pair: Created "IN-2-OUT-ZPAIR" (source IN-ZONE, destination OUT-ZONE) and attached "service-policy type inspect IN-2-OUT-PMAP".
+- Interface Assignments: Bound G0/1 to IN-ZONE and S0/0/1 to OUT-ZONE using "zone-member security".
+
+3. SUMMARY & VERIFICATION
+- Stateful packet inspection enabled on R3 using Cisco Zone-Based Policy Firewall (ZPF) to protect the internal LAN (192.168.3.0/24) from unsolicited external traffic.
+- Outbound sessions (PC-C to PC-A) are inspected and their return traffic is permitted, while inbound-initiated traffic (PC-A to PC-C) is dropped by default zone policy.
+- Configurations verified using "show zone security", "show zone-pair security", and "show policy-map type inspect zone-pair".
