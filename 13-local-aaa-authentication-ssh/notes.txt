@@ -1,0 +1,20 @@
+CISCO PACKET TRACER - LOCAL AAA AUTHENTICATION & SSH CONFIGURATION LAB
+
+1. TOPOLOGY & IP ADDRESSING PLAN
+- LAN A (PC-A / S1): 192.168.1.0/24 - Connected to R1
+- LAN B (PC-B / S2): 192.168.2.0/24 - Connected to R2
+- LAN C (PC-C / S3): 192.168.3.0/24 - Connected to R3
+- R1 <-> R2 Link:    10.1.1.0/30    - Serial link (OSPF routing active)
+- R2 <-> R3 Link:    10.2.2.0/30    - Serial link
+
+2. SECURITY & AAA CONFIGURATIONS (R1 - 1941)
+- Local User Account: Created local admin user "Admin1" with encrypted secret ("username Admin1 secret admin1pa55").
+- AAA New-Model: Enabled AAA framework ("aaa new-model") and configured default local login authentication ("aaa authentication login default local") applied to console line (line console 0).
+- Domain & RSA Keys: Set domain name to "netsec.com" and generated 1024-bit RSA key pair ("crypto key generate rsa") to enable SSH v1.99/v2.
+- SSH AAA Method List: Created custom AAA method list "SSH-LOGIN" using local database ("aaa authentication login SSH-LOGIN local").
+- VTY Hardening: Applied "login authentication SSH-LOGIN" and restricted remote access strictly to SSH via "transport input ssh" on line vty 0 4.
+
+3. SUMMARY & VERIFICATION
+- Local AAA authentication implemented on R1 for both console and remote VTY (SSH) access using the local user database.
+- Console login verified with username "Admin1" after terminating the session.
+- Configuration saved permanently to NVRAM via "write memory".
