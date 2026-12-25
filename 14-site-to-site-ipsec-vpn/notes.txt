@@ -1,0 +1,20 @@
+CISCO PACKET TRACER - SITE-TO-SITE IPSEC VPN LAB
+
+1. TOPOLOGY & IP ADDRESSING PLAN
+- LAN A (PC-A / S1): 192.168.1.0/24 (PC-A: 192.168.1.3) - Connected to R1
+- LAN B (PC-B / S2): 192.168.2.0/24 (PC-B: 192.168.2.3) - Connected to R2
+- LAN C (PC-C / S3): 192.168.3.0/24 (PC-C: 192.168.3.3) - Connected to R3
+- R1 <-> R2 Link:    10.1.1.0/30    - R1 Serial 0/0/0 (10.1.1.2)
+- R2 <-> R3 Link:    10.2.2.0/30    - R3 Serial 0/0/1 (10.2.2.2)
+
+2. VPN & IPSEC CONFIGURATIONS (R1 & R3)
+- Interesting Traffic (ACL 110): Defined extended ACLs on R1 (192.168.1.0/24 -> 192.168.3.0/24) and R3 (192.168.3.0/24 -> 192.168.1.0/24) to select traffic entering the VPN tunnel.
+- IKE Phase 1 (ISAKMP): Created policy 10 with AES-256 encryption, pre-shared key authentication, and Diffie-Hellman group 5. Configured pre-shared key "vpnpa55" pointing to each peer's WAN address (10.2.2.2 on R1, 10.1.1.2 on R3).
+- IKE Phase 2 (IPsec): Configured transform-set "VPN-SET" using "esp-aes esp-sha-hmac" and created crypto map "VPN-MAP" (seq 10, ipsec-isakmp) binding the peer, transform-set, and ACL 110.
+- Interface Binding: Applied "crypto map VPN-MAP" to WAN interfaces (R1 Serial 0/0/0 and R3 Serial 0/0/1), activating ISAKMP.
+
+3. SUMMARY & VERIFICATION
+- Site-to-site IPsec tunnel established between R1 (10.1.1.2) and R3 (10.2.2.2) across R2 to encrypt traffic between LAN A and LAN C.
+- Tunnel triggered via ping to 192.168.3.3 (5/5 successful) and verified on R1 using "show crypto ipsec sa".
+- Active inbound/outbound ESP SAs confirmed with encapsulation, encryption, decapsulation, and decryption counters incrementing (#pkts encaps: 1, encrypt: 1, decaps: 1, decrypt: 1).
+- Configurations saved to NVRAM via "copy running-config startup-config".
