@@ -1,0 +1,21 @@
+CISCO PACKET TRACER - NAMED STANDARD IPv4 ACLs LAB
+
+1. TOPOLOGY & ACCESS POLICY PLAN
+- Router (R1): Central router interconnecting internal LANs (PC0, PC1/Web Manager, PC2), Web Server, and File Server.
+- Restricted Resource: File Server segment connected via Switch3 to R1 FastEthernet 0/1.
+- Permitted Hosts: 192.168.20.4 (PC1 - Web Manager) and 192.168.100.100 (Web Server).
+- Denied Hosts: All other source addresses attempting to access the File Server network.
+
+2. ACL CONFIGURATIONS (R1)
+- Named Standard ACL: Created "File_Server_Restrictions" using "ip access-list standard File_Server_Restrictions".
+- Rules:
+  - permit host 192.168.20.4
+  - permit host 192.168.100.100
+  - deny any
+- Interface Binding: Applied outbound on FastEthernet 0/1 ("ip access-group File_Server_Restrictions out") closest to the destination (standard ACL placement best practice).
+- Correction Applied: Removed the mistyped binding ("no ip access-group File_Server_Restriction out") and reapplied the exact ACL name ("File_Server_Restrictions").
+
+3. SUMMARY & VERIFICATION
+- Source-based filtering implemented using a named standard IPv4 ACL on R1 to protect the File Server while permitting authorized hosts.
+- Verified active ACL rules and hit counts with "show access-lists".
+- Confirmed outbound interface assignment ("Outgoing access list is File_Server_Restrictions") via "show ip interface fastEthernet 0/1" and saved the configuration to NVRAM ("copy running-config startup-config").
