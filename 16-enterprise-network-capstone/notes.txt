@@ -1,0 +1,24 @@
+CISCO PACKET TRACER - ENTERPRISE NETWORK CAPSTONE LAB (HQ - ISP - BRANCH)
+
+1. TOPOLOGY & IP ADDRESSING PLAN
+- HQ VLAN 10 (DATA):    10.10.10.0/24  - HSRP VIP: 10.10.10.1 (DSW1 Active, DSW2 .3 Standby) | PC-DATA: 10.10.10.10 (Static)
+- HQ VLAN 30 (GUEST):   10.10.30.0/24  - HSRP VIP: 10.10.30.1 (DSW1 Active, DSW2 .3 Standby) | PC-GUEST: 10.10.30.10 (Static)
+- HQ VLAN 40 (SERVERS): 10.10.40.0/24  - HSRP VIP: 10.10.40.1 (DSW1 Active, DSW2 .3 Standby) | HQ-SRV: 10.10.40.10 (DNS, NTP, Syslog)
+- HQ VLAN 99 (MGMT):    10.10.99.0/24  - HSRP VIP: 10.10.99.1 (DSW1 Active, DSW2 .3 Standby)
+- HQ-R1 <-> ISP-R:      203.0.113.0/30 - HQ-R1 Gi0/0 (.1, AS 65001) <-> ISP-R (.2, AS 65000)
+- BR-R1 <-> ISP-R:      198.51.100.0/30- BR-R1 Gi0/0 (.1, AS 65002) <-> ISP-R (.2, AS 65000)
+- Branch LAN:           10.20.10.0/24  - BR-R1 Gi0/1 (.1), BR-SW1 Vlan1 (.2), BR-PC (.10)
+
+2. DEVICE ROLES & CONFIGURATIONS
+- DSW1 & DSW2 (3560-24PS): Configured LACP EtherChannel (Po1 on Gig0/1-2), PVST+, HSRP (DSW1 Priority 110 Preempt Active; DSW2 Standby), Single-Area OSPF (Area 0, Process 1), and extended ACL "ACL_GUEST_ISO" inbound on VLAN 30 (allowing DHCP/DNS, blocking RFC1918 private networks, permitting internet).
+- HQ-R1 (2911): Activated securityk9 license. Configured eBGP (AS 65001 peering with AS 65000), OSPF (Area 0 with DSW1/DSW2), overload NAT, SSHv2 (RSA 2048-bit), and Site-to-Site IPsec VPN (crypto map CMAP_HQ_BR, ACL 120) toward BR-R1 (198.51.100.1).
+- BR-R1 (2911): Activated securityk9 license. Configured local AAA authentication, SSHv2 (RSA 2048-bit), default route (198.51.100.2), eBGP (AS 65002), NAT/PAT overload (ACL 110 excluding HQ traffic), NTP/Syslog (10.10.40.10), and Site-to-Site IPsec VPN (crypto map CMAP_BR_HQ, ACL 120) toward HQ-R1 (203.0.113.1).
+- BR-SW1 (2960-24TT): Configured management SVI (10.20.10.2/24), default gateway (10.20.10.1), local AAA, SSHv2 (RSA 2048-bit), NTP, and Syslog (10.10.40.10).
+- HQ-SRV: Centralized server providing DNS, NTP, and Syslog (UDP 514) services.
+
+3. SUMMARY & VERIFICATION
+- L2/L3 redundancy verified on DSW1 via "show etherchannel summary" (Po1 SU, LACP), "show standby brief" (Active Pri 110 Preempt), and "show ip ospf neighbor" (FULL).
+- eBGP peering verified on HQ-R1 ("show ip bgp summary", 4 prefixes received) and BR-R1 (neighbor 198.51.100.2 up).
+- Site-to-Site IPsec VPN verified on BR-R1 via "show crypto isakmp sa" (QM_IDLE, ACTIVE) and "show crypto ipsec sa" (encaps/encrypt: 18, decaps/decrypt: 17, esp-aes esp-sha-hmac Tunnel mode ACTIVE).
+- End-to-end connectivity and guest isolation validated: PC-DATA and BR-PC reached internal/branch/ISP hosts; PC-GUEST blocked from internal/branch subnets while reaching 203.0.113.2.
+- Device logging confirmed on HQ-SRV SYSLOG (UDP 514) and SSHv2 login verified from BR-PC to BR-R1.
